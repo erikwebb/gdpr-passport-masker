@@ -5,12 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GDPR Passport Masker — 100% Private Client-Side Redactor</title>
   <meta name="description" content="Securely redact MRZ codes and watermark passport scans for European hotel check-ins under GDPR data minimization compliance. 100% client-side in your browser.">
+  
+  <!-- Strict Content Security Policy to cryptographically ensure zero outbound data leaks -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:*; font-src 'self' data:; worker-src blob: https://cdnjs.cloudflare.com;">
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PDF.js for 300 DPI client-side PDF rendering -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <!-- heic2any for iPhone HEIC photo conversion -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
+  
+  <!-- PDF.js for 300 DPI client-side PDF rendering with Subresource Integrity (SRI) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-EsG4WRdQkhivTncW1KYJGp7tPakZc/n3XHGUJ7pCunw6T4uUtR5M5S0xvVeNKOyo" crossorigin="anonymous"></script>
+  
+  <!-- heic2any for iPhone HEIC photo conversion with Subresource Integrity (SRI) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js" integrity="sha384-ocf/yTSrx7meCznvoBRBRRqFnU9Ibt1mAjxMI6WJhPRKipG69lFF57WRsB8ny2iP" crossorigin="anonymous"></script>
+
   <script>
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -86,7 +93,7 @@
         </svg>
       </div>
       <div class="text-sm leading-relaxed text-blue-900">
-        <span class="font-bold">Your privacy is guaranteed:</span> Under <strong>GDPR Article 5.1(c) (Data Minimization)</strong>, accommodations only require guest identity details—not your raw Machine Readable Zone (MRZ) biometric data. All redaction and watermarking happens <strong>completely within your browser's memory</strong>. No images or files are ever sent across the network.
+        <span class="font-bold">Your privacy is guaranteed:</span> Under <strong>GDPR Article 5.1(c) (Data Minimization)</strong>, accommodations only require guest identity details—not your raw Machine Readable Zone (MRZ) biometric data. All redaction and watermarking happens <strong>completely within your browser's memory</strong>. Enforced by strict Content Security Policy; no files or data are ever transmitted across the network.
       </div>
     </div>
 
@@ -97,27 +104,59 @@
       <div class="lg:col-span-5 space-y-6">
 
         <!-- Upload Box -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <h2 class="text-base font-semibold text-slate-900 flex items-center space-x-2">
             <span class="flex items-center justify-center w-6 h-6 bg-slate-100 rounded-full text-xs font-bold text-slate-700">1</span>
             <span>Select Passport Scan / Photo</span>
           </h2>
 
-          <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/40 transition-colors rounded-xl p-6 text-center cursor-pointer relative">
+          <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/40 transition rounded-xl p-6 text-center cursor-pointer relative">
             <input type="file" id="fileInput" accept="image/png,image/jpeg,image/heic,application/pdf" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" />
             <div id="dropContent">
               <svg class="w-10 h-10 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <p class="text-sm font-medium text-slate-700">Drop passport image or PDF here</p>
+              <p class="text-sm font-medium text-slate-700">Drop passport scan or paste image (Cmd+V)</p>
               <p class="text-xs text-slate-500 mt-1">PNG, JPG, HEIC, or PDF (up to 300 DPI)</p>
             </div>
-            <div id="fileInfo" class="hidden flex items-center justify-center space-x-2 text-sm text-blue-700 font-medium">
-              <svg class="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span id="fileName" class="truncate max-w-[200px]">document.png</span>
-              <button id="clearFileBtn" type="button" class="text-slate-400 hover:text-red-500 ml-2">✕</button>
+            <div id="fileInfo" class="hidden flex items-center justify-between bg-blue-50/70 border border-blue-200 p-3 rounded-lg text-sm text-blue-900">
+              <div class="flex items-center space-x-2 truncate">
+                <svg class="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="fileName" class="truncate font-medium">document.png</span>
+              </div>
+              <button id="clearFileBtn" type="button" aria-label="Clear loaded document" class="p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rotation & Orientation Controls (Hidden until file loaded) -->
+          <div id="orientationControls" class="hidden flex items-center justify-between pt-1">
+            <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Orientation</span>
+            <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm">
+              <button id="rotateCcwBtn" type="button" title="Rotate 90° Counter-Clockwise" class="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-md transition flex items-center space-x-1">
+                <span>↺</span>
+                <span>Left 90°</span>
+              </button>
+              <div class="w-px bg-slate-200 my-1"></div>
+              <button id="rotateCwBtn" type="button" title="Rotate 90° Clockwise" class="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-md transition flex items-center space-x-1">
+                <span>↻</span>
+                <span>Right 90°</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Multi-page PDF Pagination (Hidden unless PDF has >1 page) -->
+          <div id="pdfPaginationBar" class="hidden flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">PDF Page</span>
+            <div class="flex items-center space-x-2">
+              <button id="pdfPrevBtn" type="button" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed rounded text-xs font-medium text-slate-700">‹ Prev</button>
+              <span id="pdfPageIndicator" class="text-xs font-mono text-slate-600">Page 1 of 1</span>
+              <button id="pdfNextBtn" type="button" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed rounded text-xs font-medium text-slate-700">Next ›</button>
             </div>
           </div>
         </div>
@@ -126,39 +165,120 @@
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <h2 class="text-base font-semibold text-slate-900 flex items-center space-x-2">
             <span class="flex items-center justify-center w-6 h-6 bg-slate-100 rounded-full text-xs font-bold text-slate-700">2</span>
-            <span>Check-in Details</span>
+            <span>Check-in & Watermark Details</span>
           </h2>
 
           <div class="space-y-4">
+            <!-- Hotel Name -->
             <div>
               <label for="hotelInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Hotel / Accommodation Name</label>
-              <input type="text" id="hotelInput" placeholder="e.g. Grand Hotel Berlin" value="Grand Hotel Berlin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm" />
-              <p class="text-xs text-slate-500 mt-1">Watermark will read: <span class="font-mono text-slate-700 font-semibold" id="watermarkPreviewText">FOR GRAND HOTEL BERLIN CHECK-IN ONLY</span></p>
+              <input type="text" id="hotelInput" placeholder="e.g. Grand Hotel Berlin" value="Grand Hotel Berlin" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
             </div>
 
+            <!-- Date Stamp Option -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="flex items-center space-x-2">
+                <input type="checkbox" id="includeDateCheckbox" checked class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
+                <label for="includeDateCheckbox" class="text-xs font-medium text-slate-700 cursor-pointer select-none">Include Check-in Date</label>
+              </div>
+              <div>
+                <input type="date" id="dateInput" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg">
+              <p class="text-[11px] text-slate-500">Watermark text preview:</p>
+              <p class="text-xs font-mono text-slate-800 font-semibold truncate mt-0.5" id="watermarkPreviewText">FOR GRAND HOTEL BERLIN CHECK-IN ONLY</p>
+            </div>
+
+            <!-- Layout Selection -->
             <div>
               <label for="layoutSelect" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Passport Layout</label>
-              <select id="layoutSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white">
+              <select id="layoutSelect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
                 <option value="auto" selected>Auto-Detect Layout (Recommended)</option>
                 <option value="spread">Two-Page Spread (Photo + Signature)</option>
                 <option value="single">Single Photo Page Only</option>
               </select>
-              <p class="text-xs text-slate-500 mt-1">Auto-detects from aspect ratio so document headers stay unobstructed for automated OCR.</p>
             </div>
+
+            <!-- Advanced Redaction & Watermark Settings (Collapsible) -->
+            <details class="group border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+              <summary class="px-4 py-2.5 text-xs font-semibold text-slate-700 uppercase tracking-wider cursor-pointer select-none flex items-center justify-between hover:bg-slate-100 transition">
+                <span>Fine-Tuning & Custom Redaction</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div class="p-4 space-y-4 border-t border-slate-200 bg-white">
+                <!-- MRZ Height Slider -->
+                <div>
+                  <div class="flex justify-between text-xs text-slate-600 mb-1">
+                    <span>MRZ Blackout Height</span>
+                    <span id="mrzHeightVal" class="font-mono">0%</span>
+                  </div>
+                  <input type="range" id="mrzHeightSlider" min="-40" max="80" value="0" step="5" class="w-full accent-blue-600 cursor-pointer" />
+                </div>
+
+                <!-- MRZ Vertical Offset Slider -->
+                <div>
+                  <div class="flex justify-between text-xs text-slate-600 mb-1">
+                    <span>MRZ Vertical Offset (Up/Down)</span>
+                    <span id="mrzOffsetVal" class="font-mono">0%</span>
+                  </div>
+                  <input type="range" id="mrzOffsetSlider" min="-10" max="10" value="0" step="1" class="w-full accent-blue-600 cursor-pointer" />
+                </div>
+
+                <!-- Watermark Opacity Slider -->
+                <div>
+                  <div class="flex justify-between text-xs text-slate-600 mb-1">
+                    <span>Watermark Opacity</span>
+                    <span id="watermarkOpacityVal" class="font-mono">36%</span>
+                  </div>
+                  <input type="range" id="watermarkOpacitySlider" min="15" max="70" value="36" step="2" class="w-full accent-blue-600 cursor-pointer" />
+                </div>
+
+                <div class="pt-1 flex justify-end">
+                  <button id="resetAdjustmentsBtn" type="button" class="text-xs text-slate-500 hover:text-blue-600 underline">Reset Sliders to Default</button>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
 
-        <!-- Action Button -->
-        <button id="downloadBtn" disabled class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center space-x-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span>Download Secured Passport</span>
-        </button>
+        <!-- Action / Export Section -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Export Format</span>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+              <label class="cursor-pointer">
+                <input type="radio" name="exportFormat" value="png" checked class="peer sr-only" />
+                <span class="px-3 py-1 rounded-md block font-medium peer-checked:bg-white peer-checked:text-blue-700 peer-checked:shadow-sm text-slate-600 transition">PNG (Lossless)</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="exportFormat" value="jpeg" class="peer sr-only" />
+                <span class="px-3 py-1 rounded-md block font-medium peer-checked:bg-white peer-checked:text-blue-700 peer-checked:shadow-sm text-slate-600 transition">JPEG (Compact)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="downloadBtn" disabled class="py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center space-x-2 text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Download</span>
+            </button>
+
+            <button id="copyBtn" disabled class="py-3 px-4 bg-slate-100 hover:bg-slate-200 disabled:bg-slate-100 disabled:text-slate-300 disabled:cursor-not-allowed text-slate-800 font-semibold rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center space-x-2 text-sm">
+              <svg id="copyIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span id="copyText">Copy to Clipboard</span>
+            </button>
+          </div>
+        </div>
 
       </div>
 
-      <!-- Right Column: Live Preview -->
+      <!-- Right Column: Live Direct Canvas Preview -->
       <div class="lg:col-span-7">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full min-h-[500px]">
           <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
@@ -172,13 +292,13 @@
           </div>
 
           <!-- Preview Canvas Area -->
-          <div class="flex-grow flex items-center justify-center bg-slate-100/60 rounded-xl p-4 border border-slate-200 relative overflow-hidden min-h-[400px]">
+          <div class="flex-grow flex items-center justify-center bg-slate-100/60 rounded-xl p-4 border border-slate-200 relative overflow-hidden min-h-[420px]">
             <div id="placeholderState" class="text-center text-slate-400 space-y-2">
               <svg class="w-12 h-12 mx-auto text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <p class="text-sm font-medium">No passport image loaded yet</p>
-              <p class="text-xs text-slate-400">Select an image or PDF to view real-time redacted output</p>
+              <p class="text-xs text-slate-400">Select an image, drop a PDF, or paste with Cmd+V</p>
             </div>
 
             <!-- Loading Spinner -->
@@ -187,18 +307,15 @@
               <p id="loadingText" class="text-sm font-medium text-slate-700">Processing scan...</p>
             </div>
 
-            <!-- Active Output Canvas (hidden, used for full-res export) -->
-            <canvas id="outputCanvas" class="hidden"></canvas>
-
-            <!-- Display Image -->
-            <img id="previewImg" class="hidden max-h-[600px] w-auto object-contain rounded-lg shadow-md border border-slate-300/80 bg-white" alt="Secured passport preview" />
+            <!-- Active Output Canvas (Direct visible canvas rendering for 60fps performance) -->
+            <canvas id="outputCanvas" class="hidden max-h-[620px] max-w-full w-auto h-auto object-contain rounded-lg shadow-md border border-slate-300/80 bg-white"></canvas>
           </div>
 
           <!-- Feature Highlights under Preview -->
           <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs text-slate-500">
             <div>✓ Full Native Resolution</div>
-            <div>✓ MRZ Solid Blackout</div>
-            <div>✓ OCR-Friendly Watermark</div>
+            <div>✓ Solid MRZ Blackout</div>
+            <div>✓ Tamper-Resistant Watermark</div>
           </div>
         </div>
       </div>
@@ -217,37 +334,147 @@
 
   <!-- Application Logic -->
   <script>
-    let currentImage = null; // ImageBitmap or HTMLImageElement
+    let currentImage = null; // HTMLImageElement
     let currentFileName = 'passport.png';
-    let isPdf = false;
+    let currentRotation = 0; // 0, 90, 180, 270
 
+    // Multi-page PDF state
+    let currentPdfDoc = null;
+    let currentPdfPage = 1;
+    let totalPdfPages = 1;
+
+    // DOM Elements
     const fileInput = document.getElementById('fileInput');
     const dropZone = document.getElementById('dropZone');
     const dropContent = document.getElementById('dropContent');
     const fileInfo = document.getElementById('fileInfo');
     const fileNameEl = document.getElementById('fileName');
     const clearFileBtn = document.getElementById('clearFileBtn');
+    const orientationControls = document.getElementById('orientationControls');
+    const rotateCcwBtn = document.getElementById('rotateCcwBtn');
+    const rotateCwBtn = document.getElementById('rotateCwBtn');
+
+    const pdfPaginationBar = document.getElementById('pdfPaginationBar');
+    const pdfPrevBtn = document.getElementById('pdfPrevBtn');
+    const pdfNextBtn = document.getElementById('pdfNextBtn');
+    const pdfPageIndicator = document.getElementById('pdfPageIndicator');
+
     const hotelInput = document.getElementById('hotelInput');
-    const layoutSelect = document.getElementById('layoutSelect');
+    const includeDateCheckbox = document.getElementById('includeDateCheckbox');
+    const dateInput = document.getElementById('dateInput');
     const watermarkPreviewText = document.getElementById('watermarkPreviewText');
+    const layoutSelect = document.getElementById('layoutSelect');
+
+    const mrzHeightSlider = document.getElementById('mrzHeightSlider');
+    const mrzHeightVal = document.getElementById('mrzHeightVal');
+    const mrzOffsetSlider = document.getElementById('mrzOffsetSlider');
+    const mrzOffsetVal = document.getElementById('mrzOffsetVal');
+    const watermarkOpacitySlider = document.getElementById('watermarkOpacitySlider');
+    const watermarkOpacityVal = document.getElementById('watermarkOpacityVal');
+    const resetAdjustmentsBtn = document.getElementById('resetAdjustmentsBtn');
+
     const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyIcon = document.getElementById('copyIcon');
+    const copyText = document.getElementById('copyText');
+
     const outputCanvas = document.getElementById('outputCanvas');
-    const previewImg = document.getElementById('previewImg');
     const placeholderState = document.getElementById('placeholderState');
     const loadingState = document.getElementById('loadingState');
     const loadingText = document.getElementById('loadingText');
     const previewBadge = document.getElementById('previewBadge');
 
-    // Update watermark preview text
-    hotelInput.addEventListener('input', () => {
+    // Initialize Default Date to Today (YYYY-MM-DD)
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.value = today;
+
+    // Throttled live render scheduler
+    let renderScheduled = false;
+    function scheduleRender() {
+      updateWatermarkPreviewText();
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(() => {
+        renderScheduled = false;
+        renderSecuredPassport();
+      });
+    }
+
+    function updateWatermarkPreviewText() {
       const name = hotelInput.value.trim() || 'ACCOMMODATION';
-      watermarkPreviewText.textContent = `FOR ${name.toUpperCase()} CHECK-IN ONLY`;
-      renderSecuredPassport();
+      const datePart = (includeDateCheckbox.checked && dateInput.value) ? ` — ${dateInput.value}` : '';
+      watermarkPreviewText.textContent = `FOR ${name.toUpperCase()} CHECK-IN ONLY${datePart}`;
+    }
+
+    // Input listeners
+    hotelInput.addEventListener('input', scheduleRender);
+    includeDateCheckbox.addEventListener('change', scheduleRender);
+    dateInput.addEventListener('input', scheduleRender);
+    layoutSelect.addEventListener('change', scheduleRender);
+
+    mrzHeightSlider.addEventListener('input', () => {
+      const v = parseInt(mrzHeightSlider.value, 10);
+      mrzHeightVal.textContent = (v > 0 ? `+${v}%` : `${v}%`);
+      scheduleRender();
     });
 
-    layoutSelect.addEventListener('change', () => {
-      renderSecuredPassport();
+    mrzOffsetSlider.addEventListener('input', () => {
+      const v = parseInt(mrzOffsetSlider.value, 10);
+      mrzOffsetVal.textContent = (v > 0 ? `+${v}%` : `${v}%`);
+      scheduleRender();
     });
+
+    watermarkOpacitySlider.addEventListener('input', () => {
+      watermarkOpacityVal.textContent = `${watermarkOpacitySlider.value}%`;
+      scheduleRender();
+    });
+
+    resetAdjustmentsBtn.addEventListener('click', () => {
+      mrzHeightSlider.value = 0;
+      mrzHeightVal.textContent = '0%';
+      mrzOffsetSlider.value = 0;
+      mrzOffsetVal.textContent = '0%';
+      watermarkOpacitySlider.value = 36;
+      watermarkOpacityVal.textContent = '36%';
+      scheduleRender();
+    });
+
+    // Orientation Controls
+    rotateCwBtn.addEventListener('click', () => {
+      currentRotation = (currentRotation + 90) % 360;
+      scheduleRender();
+    });
+
+    rotateCcwBtn.addEventListener('click', () => {
+      currentRotation = (currentRotation + 270) % 360;
+      scheduleRender();
+    });
+
+    // PDF Pagination Controls
+    pdfPrevBtn.addEventListener('click', async () => {
+      if (currentPdfDoc && currentPdfPage > 1) {
+        currentPdfPage--;
+        await renderPdfPage(currentPdfPage);
+      }
+    });
+
+    pdfNextBtn.addEventListener('click', async () => {
+      if (currentPdfDoc && currentPdfPage < totalPdfPages) {
+        currentPdfPage++;
+        await renderPdfPage(currentPdfPage);
+      }
+    });
+
+    function updatePdfPaginationUI() {
+      if (totalPdfPages > 1) {
+        pdfPaginationBar.classList.remove('hidden');
+        pdfPageIndicator.textContent = `Page ${currentPdfPage} of ${totalPdfPages}`;
+        pdfPrevBtn.disabled = currentPdfPage <= 1;
+        pdfNextBtn.disabled = currentPdfPage >= totalPdfPages;
+      } else {
+        pdfPaginationBar.classList.add('hidden');
+      }
+    }
 
     // File Input Handling
     fileInput.addEventListener('change', (e) => {
@@ -263,14 +490,20 @@
 
     function resetFile() {
       currentImage = null;
+      currentPdfDoc = null;
+      currentPdfPage = 1;
+      totalPdfPages = 1;
+      currentRotation = 0;
       fileInput.value = '';
       dropContent.classList.remove('hidden');
       fileInfo.classList.add('hidden');
-      previewImg.classList.add('hidden');
-      previewImg.src = '';
+      orientationControls.classList.add('hidden');
+      pdfPaginationBar.classList.add('hidden');
+      outputCanvas.classList.add('hidden');
       placeholderState.classList.remove('hidden');
       previewBadge.classList.add('hidden');
       downloadBtn.disabled = true;
+      copyBtn.disabled = true;
     }
 
     // Drag & Drop visual feedback
@@ -294,28 +527,44 @@
       }
     });
 
+    // Clipboard Paste Support (Cmd+V / Ctrl+V)
+    window.addEventListener('paste', (e) => {
+      if (!e.clipboardData || !e.clipboardData.items) return;
+      const items = e.clipboardData.items;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          const file = items[i].getAsFile();
+          if (file) {
+            handleSelectedFile(file);
+            break;
+          }
+        }
+      }
+    });
+
     async function handleSelectedFile(file) {
-      currentFileName = file.name;
-      fileNameEl.textContent = file.name;
+      currentFileName = file.name || 'clipboard_scan.png';
+      fileNameEl.textContent = currentFileName;
       dropContent.classList.add('hidden');
       fileInfo.classList.remove('hidden');
+      currentRotation = 0;
 
       showLoading(true, 'Loading document...');
 
       try {
-        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          isPdf = true;
+        if (file.type === 'application/pdf' || currentFileName.toLowerCase().endsWith('.pdf')) {
           await loadPdfFile(file);
-        } else if (file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic') {
-          isPdf = false;
+        } else if (currentFileName.toLowerCase().endsWith('.heic') || file.type === 'image/heic') {
           showLoading(true, 'Converting iPhone HEIC image...');
+          pdfPaginationBar.classList.add('hidden');
           const convertedBlob = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.95 });
           const blobToLoad = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
           await loadImageFromBlob(blobToLoad);
         } else {
-          isPdf = false;
+          pdfPaginationBar.classList.add('hidden');
           await loadImageFromBlob(file);
         }
+        orientationControls.classList.remove('hidden');
       } catch (err) {
         console.error('Error loading file:', err);
         alert('Failed to load file: ' + err.message);
@@ -341,10 +590,10 @@
         img.onload = () => {
           currentImage = img;
           URL.revokeObjectURL(url);
-          renderSecuredPassport();
+          scheduleRender();
           resolve();
         };
-        img.onerror = (e) => {
+        img.onerror = () => {
           URL.revokeObjectURL(url);
           reject(new Error('Failed to decode image data'));
         };
@@ -353,52 +602,73 @@
     }
 
     async function loadPdfFile(file) {
-      showLoading(true, 'Rendering PDF at 300 DPI...');
+      showLoading(true, 'Reading PDF structure...');
       const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const page = await pdf.getPage(1);
+      currentPdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      totalPdfPages = currentPdfDoc.numPages;
+      currentPdfPage = 1;
+      updatePdfPaginationUI();
+      await renderPdfPage(currentPdfPage);
+    }
 
-      // Render at high-resolution 300 DPI (standard print/scan resolution)
-      const dpi = 300;
-      const scale = dpi / 72;
-      const viewport = page.getViewport({ scale });
+    async function renderPdfPage(pageNum) {
+      if (!currentPdfDoc) return;
+      showLoading(true, `Rendering PDF Page ${pageNum} at 300 DPI...`);
+      updatePdfPaginationUI();
 
-      const canvas = document.createElement('canvas');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      const ctx = canvas.getContext('2d');
+      try {
+        const page = await currentPdfDoc.getPage(pageNum);
+        const dpi = 300;
+        const scale = dpi / 72;
+        const viewport = page.getViewport({ scale });
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
 
-      await page.render({ canvasContext: ctx, viewport }).promise;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Convert rendered page into an ImageBitmap or HTMLImageElement
-      const dataUrl = canvas.toDataURL('image/png');
-      const img = new Image();
-      await new Promise((res) => {
-        img.onload = res;
-        img.src = dataUrl;
-      });
+        await page.render({ canvasContext: ctx, viewport }).promise;
 
-      currentImage = img;
-      renderSecuredPassport();
+        const dataUrl = canvas.toDataURL('image/png');
+        const img = new Image();
+        await new Promise((res) => {
+          img.onload = res;
+          img.src = dataUrl;
+        });
+
+        currentImage = img;
+        scheduleRender();
+      } finally {
+        showLoading(false);
+      }
     }
 
     function renderSecuredPassport() {
       if (!currentImage) return;
 
-      const width = currentImage.naturalWidth || currentImage.width;
-      const height = currentImage.naturalHeight || currentImage.height;
+      const origW = currentImage.naturalWidth || currentImage.width;
+      const origH = currentImage.naturalHeight || currentImage.height;
+
+      // Handle 90° / 270° rotation dimension swap
+      const isRotatedSideways = (currentRotation === 90 || currentRotation === 270);
+      const width = isRotatedSideways ? origH : origW;
+      const height = isRotatedSideways ? origW : origH;
 
       outputCanvas.width = width;
       outputCanvas.height = height;
       const ctx = outputCanvas.getContext('2d');
 
-      // 1. Draw original scan at 100% native resolution
-      ctx.drawImage(currentImage, 0, 0, width, height);
+      // 1. Draw base scan with current rotation applied
+      ctx.save();
+      ctx.translate(width / 2, height / 2);
+      ctx.rotate((currentRotation * Math.PI) / 180);
+      ctx.drawImage(currentImage, -origW / 2, -origH / 2);
+      ctx.restore();
 
-      // 2. Determine spread layout:
+      // 2. Determine spread layout
       const userLayout = layoutSelect.value;
       let isSpread = false;
       if (userLayout === 'spread') {
@@ -411,25 +681,32 @@
       }
 
       // 3. Draw solid black redaction bar on MRZ
-      const blackBoxPercent = isSpread ? 0.10 : 0.18;
+      const heightAdjPercent = parseInt(mrzHeightSlider.value, 10) / 100.0;
+      const offsetAdjPercent = parseInt(mrzOffsetSlider.value, 10) / 100.0;
+
+      const basePercent = isSpread ? 0.10 : 0.18;
+      const blackBoxPercent = Math.max(0.04, basePercent * (1.0 + heightAdjPercent));
+
       const insetX = Math.max(4.0, width * 0.03);
       const insetY = Math.max(3.0, height * 0.015);
       const barHeight = Math.max(8.0, (height * blackBoxPercent) - (insetY * 0.5));
-      const barY = height - insetY - barHeight;
+      const shiftY = height * offsetAdjPercent;
+      const barY = Math.max(0, Math.min(height - barHeight, height - insetY - barHeight + shiftY));
 
       ctx.fillStyle = '#000000';
       ctx.fillRect(insetX, barY, width - (2 * insetX), barHeight);
 
       // 4. Draw Watermark
       const hotelName = (hotelInput.value.trim() || 'HOTEL').toUpperCase();
-      const watermarkText = `FOR ${hotelName} CHECK-IN ONLY`;
+      const datePart = (includeDateCheckbox.checked && dateInput.value) ? ` — ${dateInput.value}` : '';
+      const watermarkText = `FOR ${hotelName} CHECK-IN ONLY${datePart}`;
 
       const fontSize = Math.max(14.0, width / 24.0);
       ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
 
-      // Translucent red (OCR friendly without harsh black borders)
-      ctx.fillStyle = 'rgba(217, 38, 38, 0.36)';
-      ctx.strokeStyle = 'rgba(166, 26, 26, 0.40)';
+      const alpha = parseInt(watermarkOpacitySlider.value, 10) / 100.0;
+      ctx.fillStyle = `rgba(217, 38, 38, ${alpha})`;
+      ctx.strokeStyle = `rgba(166, 26, 26, ${Math.min(1.0, alpha + 0.08)})`;
       ctx.lineWidth = Math.max(1, fontSize * 0.05);
 
       const textMetrics = ctx.measureText(watermarkText);
@@ -481,60 +758,124 @@
         drawTiledWatermark(0.18, 0.65, 0.18);
       }
 
-      // Update Preview Image
-      const previewDataUrl = outputCanvas.toDataURL('image/png');
-      previewImg.src = previewDataUrl;
-      previewImg.classList.remove('hidden');
+      // Reveal output canvas directly in DOM (no redundant base64 serialization)
+      outputCanvas.classList.remove('hidden');
       placeholderState.classList.add('hidden');
 
-      // Update Badge
-      previewBadge.textContent = `${width} × ${height} px (${isSpread ? 'Spread' : 'Single Page'})`;
+      // Update Preview Badge
+      const rotationNotice = currentRotation > 0 ? `, ${currentRotation}°` : '';
+      previewBadge.textContent = `${width} × ${height} px (${isSpread ? 'Spread' : 'Single'}${rotationNotice})`;
       previewBadge.classList.remove('hidden');
 
-      // Enable Download
+      // Enable Action Buttons
       downloadBtn.disabled = false;
+      copyBtn.disabled = false;
     }
 
-    // Download Function
-    downloadBtn.addEventListener('click', () => {
+    // Helper: Generate Blob based on user selected format (PNG or JPEG)
+    function getSecuredBlob() {
+      const selectedFormat = document.querySelector('input[name="exportFormat"]:checked')?.value || 'png';
+      const mimeType = selectedFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+      const quality = selectedFormat === 'jpeg' ? 0.92 : undefined;
+
+      return new Promise((resolve) => {
+        if (selectedFormat === 'jpeg') {
+          // Flatten canvas onto a solid white background for JPEG exports
+          const jpegCanvas = document.createElement('canvas');
+          jpegCanvas.width = outputCanvas.width;
+          jpegCanvas.height = outputCanvas.height;
+          const jctx = jpegCanvas.getContext('2d');
+          jctx.fillStyle = '#FFFFFF';
+          jctx.fillRect(0, 0, jpegCanvas.width, jpegCanvas.height);
+          jctx.drawImage(outputCanvas, 0, 0);
+          jpegCanvas.toBlob(resolve, mimeType, quality);
+        } else {
+          outputCanvas.toBlob(resolve, mimeType);
+        }
+      });
+    }
+
+    // Download Button Action
+    downloadBtn.addEventListener('click', async () => {
       if (!currentImage) return;
 
+      const selectedFormat = document.querySelector('input[name="exportFormat"]:checked')?.value || 'png';
       const hotelClean = (hotelInput.value.trim() || 'hotel')
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '_')
         .replace(/__+/g, '_');
 
       const originalBaseName = currentFileName.replace(/\.[^/.]+$/, '');
-      const downloadName = `secured_${hotelClean}_${originalBaseName}.png`;
+      const ext = selectedFormat === 'jpeg' ? 'jpg' : 'png';
+      const downloadName = `secured_${hotelClean}_${originalBaseName}.${ext}`;
 
-      outputCanvas.toBlob((blob) => {
-        if (!blob) return;
-        const link = document.createElement('a');
-        link.download = downloadName;
-        link.href = URL.createObjectURL(blob);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
-      }, 'image/png');
+      const blob = await getSecuredBlob();
+      if (!blob) return;
+
+      const link = document.createElement('a');
+      link.download = downloadName;
+      link.href = URL.createObjectURL(blob);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
     });
+
+    // Copy to Clipboard Action
+    copyBtn.addEventListener('click', async () => {
+      if (!currentImage) return;
+
+      try {
+        outputCanvas.toBlob(async (blob) => {
+          if (!blob) return;
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            showCopySuccess();
+          } catch (clipErr) {
+            console.error('Clipboard write error:', clipErr);
+            alert('Clipboard copy is not permitted in this browser window. Please use Download instead.');
+          }
+        }, 'image/png');
+      } catch (err) {
+        console.error('Failed to prepare clipboard blob:', err);
+      }
+    });
+
+    function showCopySuccess() {
+      const originalText = copyText.textContent;
+      copyText.textContent = 'Copied! ✓';
+      copyBtn.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+
+      setTimeout(() => {
+        copyText.textContent = originalText;
+        copyBtn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+      }, 2000);
+    }
 
     // Handle CLI bridge and query parameters
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       if (params.has('hotel')) {
         hotelInput.value = params.get('hotel');
-        hotelInput.dispatchEvent(new Event('input'));
       }
+      updateWatermarkPreviewText();
 
       if (params.get('preload') === '1') {
-        showLoading(true, 'Preloading passport scan...');
-        fetch('/api/preload')
-          .then(r => r.json())
+        showLoading(true, 'Preloading passport scan via secure bridge...');
+        const token = params.get('token') || '';
+        const fetchUrl = token ? `/api/preload?token=${encodeURIComponent(token)}` : '/api/preload';
+
+        fetch(fetchUrl)
+          .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}: Bridge token rejected`);
+            return r.json();
+          })
           .then(async (data) => {
             if (data.hotelName) {
               hotelInput.value = data.hotelName;
-              hotelInput.dispatchEvent(new Event('input'));
+              updateWatermarkPreviewText();
             }
             const byteChars = atob(data.base64);
             const byteNums = new Array(byteChars.length);

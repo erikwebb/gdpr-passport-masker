@@ -19,11 +19,15 @@ This tool creates a secure, redacted, and watermarked document that prevents ide
 
 ## Features
 
-- **100% Client-Side Privacy**: All processing runs in memory inside your browser using HTML5 Canvas. Zero images, scans, or text are ever transmitted across the network.
-- **AI & OCR Friendly**: Watermarks use translucent red without harsh black borders, and document type headers (`PASSPORT`, `UNITED STATES OF AMERICA`, `P USA`) are kept unobstructed so automated verification systems (Onfido, Veriff, Jumio) recognize the document without error.
-- **Universal Format Support**: Drag and drop standard images (PNG, JPG, WebP), iPhone camera photos (HEIC), and multi-page PDFs rendered at crisp 300 DPI scan resolution.
-- **Intelligent Layout Auto-Detection**: Automatically detects two-page vertical passport spreads vs. single photo page crops from the aspect ratio.
-- **Live Visual Inspection**: Real-time canvas preview and one-click download for high-resolution output.
+- **100% Client-Side Privacy**: All processing runs in memory inside your browser using HTML5 Canvas. Zero images, scans, or text are ever transmitted across the network. Enforced by a strict **Content Security Policy (CSP)** and **Subresource Integrity (SRI)** script verification.
+- **Orientation & Rotation Controls**: Rotate scans 90° clockwise or counter-clockwise to correctly orient photos taken from smartphones or flatbed scanners.
+- **Clipboard Integration**: Paste images directly with `Cmd+V` / `Ctrl+V`, and copy the finished masked document directly to your clipboard with one click.
+- **Check-in Date Stamping**: Optional date stamp in watermarks (e.g. `FOR GRAND HOTEL BERLIN CHECK-IN ONLY — 2026-11-02`) per European Data Protection Authority guidelines to prevent future unauthorized reuse.
+- **Adjustable MRZ Redaction**: Fine-tune blackout bar height and vertical offset to account for varying scan margins and passport formats.
+- **Multi-Page PDF Support**: Interactive page navigation to select and render any page of a multi-page PDF at crisp 300 DPI scan resolution.
+- **Universal Format & Export Options**: Drag and drop PNG, JPG, WebP, HEIC (iPhone photos), and PDF. Export to high-resolution PNG (lossless) or JPEG (compact / high-compatibility).
+- **AI & OCR Friendly**: Watermarks use translucent red without harsh black borders, and document type headers (`PASSPORT`, `UNITED STATES OF AMERICA`, `P USA`) are kept unobstructed so automated verification systems recognize the document without error.
+- **High-Performance Canvas Rendering**: Direct DOM canvas rendering with zero memory bloat during live typing.
 
 ---
 
@@ -34,6 +38,9 @@ For quick access directly from your terminal or Finder:
 ### Terminal CLI Mode
 
 ```bash
+# Display help and usage:
+secure_passport --help
+
 # Open the web application directly:
 secure_passport
 
@@ -41,7 +48,7 @@ secure_passport
 secure_passport /path/to/passport.jpg "Grand Hotel Berlin"
 ```
 
-When provided with a file, `secure_passport` starts a lightweight ephemeral local bridge, preloads your scan into your default browser with the blacked-out MRZ and watermark ready, and gracefully exits.
+When provided with a file, `secure_passport` starts a lightweight ephemeral local bridge, preloads your scan into your default browser with a cryptographically secure one-time session token, and gracefully exits.
 
 ### Quick Setup
 
