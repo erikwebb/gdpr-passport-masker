@@ -1,5 +1,8 @@
 # GDPR Passport Masker
 
+[![Tests](https://github.com/erikwebb/gdpr-passport-masker/actions/workflows/test.yml/badge.svg)](https://github.com/erikwebb/gdpr-passport-masker/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
 A private, client-side web application and macOS CLI utility to automatically redact Machine Readable Zone (MRZ) biometric data and apply anti-tamper check-in watermarks to passport scans for European accommodation check-ins under GDPR data minimization compliance.
 
 🌐 **Live Web Application**: **[https://erikwebb.github.io/gdpr-passport-masker/](https://erikwebb.github.io/gdpr-passport-masker/)**  
@@ -56,6 +59,22 @@ When provided with a file, `secure_passport` starts a lightweight ephemeral loca
 # Link to your PATH:
 ln -sf "$PWD/gdpr_passport_masker.sh" ~/bin/secure_passport
 ```
+
+---
+
+## Testing
+
+Run the automated test suite locally:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The test suite validates:
+- Strict Content Security Policy (CSP) headers and Subresource Integrity (SRI) hashes
+- Required interactive DOM elements and default values
+- Ephemeral CLI bridge session-token authentication and single-use replay protection
+- Shell script executable permissions and syntax
 
 ---
 
